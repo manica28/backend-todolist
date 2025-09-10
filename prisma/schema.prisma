@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  EN_COURS
+  TERMINEE
+}
+
+model BovUser {
+  id          Int        @id @default(autoincrement())
+  nom         String
+  prenom      String
+  login       String     @unique
+  password    String
+  taches      BovTache[]
+  delegations BovTache[] @relation("DelegueRelation") // tâches où il est délégué
+}
+
+model BovTache {
+  id          Int      @id @default(autoincrement())
+  nom         String
+  description String
+  status      Status   @default(EN_COURS)
+  user_id     Int
+  user        BovUser  @relation(fields: [user_id], references: [id])
+  delegue_id  Int? // <-- Ajouté
+  delegue     BovUser? @relation("DelegueRelation", fields: [delegue_id], references: [id])
+  imageUrl    String?
+}
